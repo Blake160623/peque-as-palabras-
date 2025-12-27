@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Bello Recuerdo</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            overflow: hidden;
+            font-family: 'Georgia', serif;
+        }
+
+        canvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        #overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: black;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 1.5s ease;
+        }
+
+        h1 {
+            color: #fff;
+            text-shadow: 0 0 20px #9b59b6;
+            letter-spacing: 8px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        #startBtn {
+            padding: 15px 50px;
+            background: transparent;
+            color: #fff;
+            border: 2px solid #9b59b6;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: 0.3s;
+        }
+
+        #startBtn:hover {
+            background: #9b59b6;
+            box-shadow: 0 0 30px #9b59b6;
+        }
+
+        .frase {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85%;
+            max-width: 800px;
+            text-align: center;
+            color: white;
+            font-size: 1.4rem;
+            font-style: italic;
+            line-height: 1.8;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 2.5s ease;
+            text-shadow: 0 0 15px rgba(255,255,255,0.6);
+            pointer-events: none;
+        }
+
+        #video-container {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="video-container">
+        <iframe id="musica" 
+            src="https://www.youtube.com/embed/tUX9zeh1Ge8?enablejsapi=1&loop=1&playlist=tUX9zeh1Ge8" 
+            allow="autoplay">
+        </iframe>
+    </div>
+
+    <div id="overlay">
+        <h1>MI BELLO RECUERDO</h1>
+        <button id="startBtn">INICIAR</button>
+    </div>
+
+    <div id="f1" class="frase">"No soy un poeta, ni mucho menos un gran escritor, pero siempre te diré de la forma más bonita, en mis pequeñas frases..."</div>
+    <div id="f2" class="frase">"Si Dios existe de seguro es poeta, te escribió a ti con perfección y amor en cada una de tus letras..."</div>
+    <div id="f3" class="frase">"Ella es de las más bonitas y no, no me refiero solo a la belleza de su cuerpo sino a lo hermosa y particular que es su alma."</div>
+    <div id="f4" class="frase">"Perdón si nunca te dije cuánto me emocionaba un mensaje tuyo, perdón si no supe expresarme lo suficiente, perdón si nunca te dije lo mucho que me alegraba tenerte en mi vida, perdón si no te hice sentir tan especial, perdón......"</div>
+    <div id="f5" class="frase">"Te dijera feliz año nuevo pero mejor te diré esto antes de la tragedia: cuando suenen las campanas a las 12, pide un deseo que yo también pediré uno y será ''Que el tuyo se haga realidad feliz año''."</div>
+
+    <canvas id="starCanvas"></canvas>
+
+    <script>
+        const btn = document.getElementById('startBtn');
+        const overlay = document.getElementById('overlay');
+        const iframe = document.getElementById('musica');
+        const canvas = document.getElementById('starCanvas');
+        const ctx = canvas.getContext('2d');
+        const frases = [
+            document.getElementById('f1'), 
+            document.getElementById('f2'), 
+            document.getElementById('f3'), 
+            document.getElementById('f4'),
+            document.getElementById('f5')
+        ];
+
+        let stars = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Star {
+            constructor() { this.init(); }
+            init() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.8 + 0.5;
+                this.speed = Math.random() * 0.6 + 0.2;
+                this.opacity = Math.random();
+            }
+            update() {
+                this.y += this.speed;
+                if (this.y > canvas.height) { this.y = -10; this.x = Math.random() * canvas.width; }
+            }
+            draw() {
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 150; i++) stars.push(new Star());
+
+        function animate() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(s => { s.update(); s.draw(); });
+            requestAnimationFrame(animate);
+        }
+
+        async function mostrarFrases() {
+            const delay = 8000; // Un poco más de tiempo para leer frases largas
+            const fade = 2500;  
+
+            for (let i = 0; i < frases.length; i++) {
+                frases[i].style.opacity = '1';
+                await new Promise(r => setTimeout(r, delay));
+                if (i !== frases.length - 1) { 
+                    frases[i].style.opacity = '0';
+                    await new Promise(r => setTimeout(r, fade));
+                }
+            }
+        }
+
+        btn.addEventListener('click', () => {
+            iframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                mostrarFrases();
+            }, 1000);
+            animate();
+        });
+    </script>
+</body>
+</html>
